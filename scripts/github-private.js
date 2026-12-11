@@ -42,8 +42,11 @@ if(require.main===module){
   const portable=path.join(process.env.LOCALAPPDATA||'','BrandonPortfolio','FinancialRisk','github-cli','bin','gh.exe');
   const gh=process.env.GH_PATH||(process.env.LOCALAPPDATA&&fs.existsSync(portable)?portable:'gh');
   try{
-    verify(process.argv.slice(2).every(arg=>arg==='--dry-run'),'Only --dry-run is supported.');
-    console.log(sync((...args)=>run('git',args),(...args)=>run(gh,args),process.argv.includes('--dry-run')));
+    // Some PowerShell npm wrappers strip flags. Missing arguments must stay offline.
+    const args=process.argv.slice(2);
+    verify(args.length===0 || (args.length===1 && ['--dry-run','--push'].includes(args[0])),
+      'Use --dry-run or --push.');
+    console.log(sync((...a)=>run('git',a),(...a)=>run(gh,a),args[0]!=='--push'));
   }catch(err){
     console.error(err.code==='ENOENT'?'Git or GitHub CLI unavailable. Set GH_PATH to the GitHub CLI executable.':err.message);
     process.exitCode=1;
