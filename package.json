@@ -1,0 +1,27 @@
+{
+  "name": "expense-management-web-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local expense management, budget tracking and monthly comparisons in SGD",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/ledger.test.js tests/server.test.js tests/sync.test.js",
+    "test:ui": "playwright test",
+    "db:generate": "prisma generate",
+    "db:setup": "prisma migrate deploy",
+    "test:db": "node --test tests/account.test.js",
+    "preview": "node scripts/preview.js",
+    "github:private": "node scripts/github-private.js"
+  },
+  "dependencies": {
+    "@prisma/client": "6.18.0",
+    "express": "4.21.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "prisma": "6.18.0"
+  }
+}

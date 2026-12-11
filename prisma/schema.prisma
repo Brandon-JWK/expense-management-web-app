@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("EXPENSE_DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  passwordHash String
+  version      Int        @default(0)
+  categories   Category[]
+  budgets      Budget[]
+  expenses     Expense[]
+  sessions     Session[]
+}
+model Session {
+  digest  String   @id
+  userId  String
+  expires DateTime
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([expires])
+}
+model Category {
+  id      String
+  userId  String
+  name    String
+  color   String
+  icon    String
+  user    User      @relation(fields: [userId], references: [id])
+  budgets Budget[]
+  expenses Expense[]
+  @@id([userId, id])
+  @@unique([userId, name])
+}
+model Budget {
+  id         String
+  userId     String
+  categoryId String
+  cents      Int
+  period     String
+  user       User     @relation(fields: [userId], references: [id])
+  category   Category @relation(fields: [userId, categoryId], references: [userId, id])
+  @@id([userId, id])
+  @@unique([userId, categoryId])
+}
+model Expense {
+  id         String
+  userId     String
+  categoryId String
+  name       String
+  cents      Int
+  date       DateTime @db.Date
+  createdAt  DateTime @default(now())
+  deletedAt  DateTime?
+  user       User     @relation(fields: [userId], references: [id])
+  category   Category @relation(fields: [userId, categoryId], references: [userId, id])
+  @@id([userId, id])
+  @@index([userId, deletedAt, date])
+}
