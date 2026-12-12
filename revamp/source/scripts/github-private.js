@@ -7,7 +7,7 @@ const owner='Brandon-JWK';
 const name='expense-management-web-app';
 const repo=owner+'/'+name;
 const url='https://github.com/'+repo+'.git';
-const cwd=path.resolve(__dirname,'..');
+const cwd=path.resolve(__dirname,'..','..','..');
 const root='857c87e811d0085e4c078ecc069fe8d667a77e8a';
 
 function run(program,args) {
@@ -25,7 +25,8 @@ function sync(git,gh,dry=false){
     git('remote','get-url','--push','--all','origin')===url,
     'Use the verified expense app origin only. No remote was changed.');
   const head=git('rev-parse','refs/heads/main');
-  verify(!git('log','--format=%H','main','--','.github/workflows','.env','.env.*','.qa','test-results'),
+  verify(!git('log','--format=%H','main','--',':(glob)**/.github/workflows/**',':(glob)**/.env*',':(glob)**/.qa/**',
+    ':(glob)**/test-results/**',':(glob)**/uploads/**',':(exclude,glob)**/.env.example'),
     'Review sensitive or automated files before syncing.');
   if(dry)return 'Local checks passed. No network access requested.';
   verify(gh('api','user','--jq','.login')===owner,'Sign in to the intended GitHub account first.');
