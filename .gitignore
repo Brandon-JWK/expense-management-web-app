@@ -11,5 +11,15 @@
 /original/source/e2e/debug.spec.js
 /original/review/*
 !/original/review/*.png
-/revamp/evidence/*
-!/revamp/evidence/*.png
+/docs/evidence/*
+!/docs/evidence/*.png
+node_modules/
+.env*
+!.env.example
+coverage/
+playwright-report/
+test-results/
+*.db
+*.pem
+.qa/
+dist/

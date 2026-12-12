@@ -7,7 +7,7 @@ const owner='Brandon-JWK';
 const name='expense-management-web-app';
 const repo=owner+'/'+name;
 const url='https://github.com/'+repo+'.git';
-const cwd=path.resolve(__dirname,'..','..','..');
+const cwd=path.resolve(__dirname,'..');
 const root='857c87e811d0085e4c078ecc069fe8d667a77e8a';
 
 function run(program,args) {
