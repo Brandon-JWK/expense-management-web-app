@@ -62,7 +62,7 @@ See [the case study](docs/CASE_STUDY.md) for the before-and-after reasoning, tes
 
 | Version | Views |
 |---|---|
-| Current app | [Desktop overview](docs/evidence/overview-1440.png) · [Mobile budgets](docs/evidence/budgets-390.png) |
+| Current app | [Desktop overview](docs/evidence/overview-1440.png) · [Desktop budgets](docs/evidence/budgets-1440.png) · [Mobile budgets](docs/evidence/budgets-390.png) |
 | School project | [Original dashboard](original/review/original-dashboard.png) · [Original Budget Planner](original/review/original-budgets.png) |
 
 The original captures use fictional data and simulated API responses. The school source export excludes uploaded profile photos, diagnostics and artwork with unverified redistribution rights. The original Git refs remain available in the local workspace.
