@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Expense</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="history.css">
+  <script>
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme) {
+    document.documentElement.setAttribute("data-theme", savedTheme);
+  }
+</script>
+  <style>
+    /* ==================== FORM CONTAINER ==================== */
+    .edit-container {
+      max-width: 500px;
+      margin: 50px auto;
+      padding: 25px 30px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .edit-container h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #4a5568;
+    }
+
+    .edit-container form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .edit-container label {
+      display: flex;
+      flex-direction: column;
+      font-weight: 600;
+      color: #2d3748;
+    }
+
+    .edit-container input[type="number"],
+    .edit-container input[type="datetime-local"],
+    .edit-container select,
+    .edit-container textarea {
+      margin-top: 5px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e0;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .edit-container input:focus,
+    .edit-container select:focus,
+    .edit-container textarea:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 2px rgba(102,126,234,0.2);
+    }
+
+    .edit-container button[type="submit"] {
+      padding: 10px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      color: white;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .edit-container button[type="submit"]:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .edit-container .cancel-link {
+      text-align: center;
+      margin-top: 5px;
+      display: block;
+      color: #667eea;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .edit-container .cancel-link:hover {
+      text-decoration: underline;
+    }
+
+    @media(max-width:600px) {
+      .edit-container {
+        margin: 30px 20px;
+        padding: 20px;
+      }
+    }
+    /* ===== DARK MODE — EDIT PAGE ===== */
+
+html[data-theme="dark"] body {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+/* form card */
+html[data-theme="dark"] .edit-container {
+  background: #1e293b;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+/* title */
+html[data-theme="dark"] .edit-container h2 {
+  color: #e2e8f0;
+}
+
+/* labels */
+html[data-theme="dark"] .edit-container label {
+  color: #e2e8f0;
+}
+
+/* inputs */
+html[data-theme="dark"] .edit-container input,
+html[data-theme="dark"] .edit-container select,
+html[data-theme="dark"] .edit-container textarea {
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+}
+
+/* focus glow */
+html[data-theme="dark"] .edit-container input:focus,
+html[data-theme="dark"] .edit-container select:focus,
+html[data-theme="dark"] .edit-container textarea:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 2px rgba(102,126,234,0.25);
+}
+
+/* cancel link */
+html[data-theme="dark"] .edit-container .cancel-link {
+  color: #a5b4fc;
+}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">💰 Expense Tracker</div>
+    <div class="navbar-menu">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="categories.html">Categories</a>
+        <a href="budget.html">Budget</a>
+        <a href="history.html">History</a>
+        <a href="profile.html">Profile</a>
+        <a href="badges.html">Badges</a>
+        <a href="feedback.html">Feedback</a>
+    </div>
+    <div class="user-section">
+        <!-- Notification Button -->
+        <button id="notificationSettingsBtn" class="notification-btn" title="Notification Settings">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+        </button>
+        
+        <!-- User Info -->
+        <div class="user-info">
+            <div class="user-avatar" id="userAvatar"></div>
+            <span class="user-name" id="userName"></span>
+        </div>
+        
+        <!-- Theme Toggle -->
+        <button id="themeToggle" class="btn theme-toggle" title="Toggle Theme">🌙</button>
+        
+        <!-- Logout Button -->
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+  <div class="edit-container">
+    <h2>Edit Expense</h2>
+    <form id="editForm">
+      <label>
+        Category:
+        <select id="editCategory" required></select>
+      </label>
+
+      <label>
+        Amount:
+        <input type="number" id="editAmount" step="0.01" min="0" required>
+      </label>
+
+      <label>
+        Date:
+        <input type="datetime-local" id="editDate" required>
+      </label>
+
+      <label>
+        Description:
+        <textarea id="editDescription" rows="3"></textarea>
+      </label>
+
+      <button type="submit">Save Changes</button>
+      <a href="history.html" class="cancel-link">Cancel</a>
+    </form>
+  </div>
+
+  <div id="toastContainer"></div>
+  <script>
+  (function() {
+    // 1. Grab the latest data from LocalStorage
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    const token = localStorage.getItem("token");
+
+    // 2. Security: If no token, kick them to login
+    if (!token && !window.location.href.includes('login.html')) {
+        window.location.href = '/login.html';
+    }
+
+    // 3. The Sync: Find elements and force-update them
+    const avatar = document.getElementById('userAvatar');
+    const nameDisplay = document.getElementById('userName');
+
+    if (nameDisplay) nameDisplay.textContent = user.username || user.name || 'User';
+
+    if (avatar) {
+      if (user.profile_picture_url) {
+        avatar.style.background = `url('${user.profile_picture_url}') center/cover no-repeat`;
+        avatar.textContent = ''; // Clear initials
+      } else {
+        avatar.textContent = (user.username || 'U').charAt(0).toUpperCase();
+        avatar.style.background = '#764ba2'; // Default color
+      }
+    }
+  })();
+  // Apply saved theme + update icon
+document.addEventListener("DOMContentLoaded", () => {
+  const savedTheme = localStorage.getItem("theme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+
+  const btn = document.getElementById("themeToggle");
+  if (btn) btn.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+});
+
+// Toggle theme
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const html = document.documentElement;
+  const current = html.getAttribute("data-theme");
+  const next = current === "dark" ? "light" : "dark";
+
+  html.setAttribute("data-theme", next);
+  localStorage.setItem("theme", next);
+  document.getElementById("themeToggle").textContent =
+    next === "dark" ? "☀️" : "🌙";
+});
+</script>
+  <script src="edit-expense.js"></script>
+</body>
+</html>

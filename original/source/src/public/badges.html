@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Badges & Achievements - Expense Tracker</title>
+    <link rel="stylesheet" href="/css/profile.css">
+    <link rel="stylesheet" href="/css/badges.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="navbar-brand">💰 Expense Tracker</div>
+    <div class="navbar-menu">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="categories.html">Categories</a>
+        <a href="budget.html">Budget</a>
+        <a href="history.html">History</a>
+        <a href="profile.html">Profile</a>
+        <a href="badges.html">Badges</a>
+        <a href="feedback.html">Feedback</a>
+    </div>
+    <div class="user-section">
+        <!-- Notification Button -->
+        <button id="notificationSettingsBtn" class="notification-btn" title="Notification Settings">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+        </button>
+        
+        <!-- User Info -->
+        <div class="user-info">
+            <div class="user-avatar" id="userAvatar"></div>
+            <span class="user-name" id="userName"></span>
+        </div>
+        
+        <!-- Theme Toggle -->
+        <button id="themeToggle" class="btn theme-toggle" title="Toggle Theme">🌙</button>
+        
+        <!-- Logout Button -->
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast"></div>
+
+<main class="badges-page">
+    
+    <!-- Gamification Stats Header -->
+    <section class="gamification-header">
+        <div class="stat-card level-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-content">
+                <div class="stat-label">Level</div>
+                <div class="stat-value" id="userLevel">1</div>
+                <div class="level-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="levelProgressBar" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text" id="levelProgressText">0 / 100 XP</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card points-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-content">
+                <div class="stat-label">Total Points</div>
+                <div class="stat-value" id="totalPoints">0</div>
+            </div>
+        </div>
+
+        <div class="stat-card streak-card">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-content">
+                <div class="stat-label">Current Streak</div>
+                <div class="stat-value" id="currentStreak">0</div>
+                <div class="stat-subtitle">days</div>
+            </div>
+        </div>
+
+        <div class="stat-card badges-card">
+            <div class="stat-icon">🏅</div>
+            <div class="stat-content">
+                <div class="stat-label">Badges Earned</div>
+                <div class="stat-value"><span id="earnedBadgesCount">0</span>/<span id="totalBadgesCount">0</span></div>
+                <div class="stat-subtitle" id="badgeCompletion">0% complete</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tabs -->
+    <section class="tabs-container">
+        <div class="tabs">
+            <button class="tab active" data-tab="badges">🏅 Badges</button>
+            <button class="tab" data-tab="achievements">🏆 Achievements</button>
+            <button class="tab" data-tab="leaderboard">📊 Leaderboard</button>
+        </div>
+    </section>
+
+    <!-- BADGES TAB -->
+    <section id="badgesTab" class="tab-content active">
+        <div class="section-header">
+            <h2>Your Badges</h2>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="earned">Earned</button>
+                <button class="filter-btn" data-filter="locked">Locked</button>
+            </div>
+        </div>
+
+        <!-- Badge Categories -->
+        <div class="badge-category">
+            <h3>🔥 Streak Badges</h3>
+            <div class="badges-grid" data-category="streak"></div>
+        </div>
+
+        <div class="badge-category">
+            <h3>💰 Savings Badges</h3>
+            <div class="badges-grid" data-category="savings"></div>
+        </div>
+
+        <div class="badge-category">
+            <h3>📊 Budget Badges</h3>
+            <div class="badges-grid" data-category="budget"></div>
+        </div>
+
+        <div class="badge-category">
+            <h3>🎯 Milestone Badges</h3>
+            <div class="badges-grid" data-category="milestone"></div>
+        </div>
+
+        <div class="badge-category">
+            <h3>⭐ Special Badges</h3>
+            <div class="badges-grid" data-category="special"></div>
+        </div>
+    </section>
+
+    <!-- ACHIEVEMENTS TAB -->
+    <section id="achievementsTab" class="tab-content">
+        <div class="section-header">
+            <h2>Achievements</h2>
+            <p class="section-description">Complete challenges to earn points and unlock rewards!</p>
+        </div>
+
+        <div id="achievementsList" class="achievements-list">
+            <!-- Achievements will be loaded here -->
+        </div>
+    </section>
+
+    <!-- LEADERBOARD TAB -->
+    <section id="leaderboardTab" class="tab-content">
+        <div class="section-header">
+            <h2>🏆 Leaderboard</h2>
+            <p class="section-description">See how you rank against other users!</p>
+        </div>
+
+        <div class="leaderboard-container">
+            <div class="your-rank-card" id="yourRankCard">
+                <div class="rank-badge">Your Rank</div>
+                <div class="rank-number">#<span id="yourRank">-</span></div>
+                <div class="rank-details">
+                    <span id="yourRankPoints">0 points</span> • 
+                    <span id="yourRankBadges">0 badges</span>
+                </div>
+            </div>
+
+            <div id="leaderboardList" class="leaderboard-list">
+                <!-- Leaderboard entries will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Badge Detail Modal -->
+<div id="badgeModal" class="modal">
+    <div class="modal-content badge-modal-content">
+        <button class="modal-close" id="closeBadgeModal">×</button>
+        <div class="badge-detail">
+            <div class="badge-icon-large" id="modalBadgeIcon">🏅</div>
+            <h2 id="modalBadgeName">Badge Name</h2>
+            <div class="badge-tier" id="modalBadgeTier">Gold</div>
+            <p id="modalBadgeDescription">Badge description goes here</p>
+            <div class="badge-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Points</span>
+                    <span class="stat-value" id="modalBadgePoints">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Rarity</span>
+                    <span class="stat-value" id="modalBadgeRarity">Common</span>
+                </div>
+            </div>
+            <div class="badge-status" id="modalBadgeStatus"></div>
+        </div>
+    </div>
+</div>
+
+<script src="./scripts/badges.js"></script>
+<script>
+    function logout() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        window.location.href = "/login.html";
+    }
+</script>
+</body>
+</html>

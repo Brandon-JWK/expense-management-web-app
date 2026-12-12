@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deleted Expenses</title>
+  <link rel="stylesheet" href="dashboard.css" />
+  <link rel="stylesheet" href="history.css" />
+  <link rel="stylesheet" href="deleted-expenses.css" />
+  <script>
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme) {
+    document.documentElement.setAttribute("data-theme", savedTheme);
+  }
+</script>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-brand">💰 Expense Tracker</div>
+    <div class="navbar-menu">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="categories.html">Categories</a>
+        <a href="budget.html">Budget</a>
+        <a href="history.html">History</a>
+        <a href="profile.html">Profile</a>
+        <a href="badges.html">Badges</a>
+        <a href="feedback.html">Feedback</a>
+    </div>
+    <div class="user-section">
+        <!-- Notification Button -->
+        <button id="notificationSettingsBtn" class="notification-btn" title="Notification Settings">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+        </button>
+        
+        <!-- User Info -->
+        <div class="user-info">
+            <div class="user-avatar" id="userAvatar"></div>
+            <span class="user-name" id="userName"></span>
+        </div>
+        
+        <!-- Theme Toggle -->
+        <button id="themeToggle" class="btn theme-toggle" title="Toggle Theme">🌙</button>
+        
+        <!-- Logout Button -->
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+  <!-- MAIN CONTAINER -->
+  <div class="container">
+    <h2>🗑 Deleted Expenses</h2>
+
+    <!-- Controls: Delete All + Sorting -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+      <div>
+        <label for="deletedSort">Sort: </label>
+        <select id="deletedSort">
+          <option value="deletedDesc">Recently Deleted</option>
+          <option value="deletedAsc">Oldest Deleted</option>
+          <option value="amountDesc">Most Spend</option>
+          <option value="amountAsc">Least Spend</option>
+          <option value="dateDesc">Recent Expense</option>
+          <option value="dateAsc">Oldest Expense</option>
+          <option value="categoryAsc">Category A → Z</option>
+          <option value="categoryDesc">Category Z → A</option>
+        </select>
+      </div>
+      <div>
+    <button id="recoverAllBtn" class="green-btn">✅ Recover</button>
+    <button id="deleteAllBtn" class="red-btn">🗑 Delete</button>
+  </div>
+    </div>
+
+    <!-- Deleted Expenses Table -->
+    <table id="deletedTable">
+      <thead>
+        <tr>
+          <th><input type="checkbox" id="selectAllDeleted"/>Select</th>
+          <th>Category</th>
+          <th>Amount</th>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+<!-- Pagination -->
+      <div id="paginationControls" style="margin-top: 20px; text-align: center">
+        <button id="prevPage">Prev</button>
+        <span id="pageNumbers"></span>
+        <button id="nextPage">Next</button>
+      </div>
+
+  <!-- Toast notifications -->
+  <div id="toastContainer"></div>
+
+  <script src="scripts/deleted-expenses.js"></script>
+
+  <!-- Dark Mode & User Script -->
+  <script>
+    // Apply saved theme on page load
+document.addEventListener("DOMContentLoaded", () => {
+  const savedTheme = localStorage.getItem("theme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+
+  const themeBtn = document.getElementById("themeToggle");
+  if (themeBtn) {
+    themeBtn.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+  }
+});
+
+// Toggle theme
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const html = document.documentElement;
+  const currentTheme = html.getAttribute("data-theme");
+
+  const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+  html.setAttribute("data-theme", newTheme);
+  localStorage.setItem("theme", newTheme);
+
+  document.getElementById("themeToggle").textContent =
+    newTheme === "dark" ? "☀️" : "🌙";
+});
+
+    // Load user info
+    const user = JSON.parse(localStorage.getItem("user")) || { name: "Guest", avatar: "" };
+    const userName = document.getElementById("userName");
+    const userAvatar = document.getElementById("userAvatar");
+
+    userName.textContent = user.name;
+
+    if (user.avatar) {
+      userAvatar.style.backgroundImage = `url(${user.avatar})`;
+      userAvatar.textContent = "";
+      userAvatar.style.backgroundSize = "cover";
+      userAvatar.style.backgroundPosition = "center";
+    } else {
+      userAvatar.textContent = user.name[0].toUpperCase();
+      userAvatar.style.backgroundImage = "";
+    }
+
+    function logout() {
+      localStorage.removeItem("user");
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>

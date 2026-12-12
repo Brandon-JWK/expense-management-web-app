@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget - Expense Tracker</title>
+  <link rel="stylesheet" href="budget.css">
+  <link rel="stylesheet" href="notifications.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="navbar-brand">Expense Tracker</div>
+    <div class="navbar-menu">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="categories.html">Categories</a>
+        <a href="budget.html">Budget</a>
+        <a href="history.html">History</a>
+        <a href="profile.html">Profile</a>
+        <a href="badges.html">Badges</a>
+        <a href="feedback.html">Feedback</a>
+    </div>
+    <!-- Mobile dropdown menu button -->
+    <button id="navMenuBtn" class="nav-menu-btn" aria-label="Open menu" aria-expanded="false">
+      ☰ Menu
+    </button>
+
+    <!-- Mobile dropdown panel -->
+    <div id="navDropdown" class="nav-dropdown" aria-hidden="true">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="categories.html">Categories</a>
+      <a href="budget.html" class="active">Budget</a>
+      <a href="history.html">History</a>
+      <a href="profile.html">Profile</a>
+    </div>
+    <button id="notifBell" class="icon-btn" title="Notifications">🔔</button>
+    <button id="darkToggle" class="dark-toggle-btn" title="Toggle theme">🌙</button>
+    <div class="user-section">
+        <div class="user-info">
+            <div class="user-avatar" id="userAvatar"></div>
+            <span class="user-name" id="userName"></span>
+        </div>
+    </div>
+        <!-- Logout Button -->
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+
+  <div class="container">
+    <h1 class="title">Budget Planner</h1>
+
+
+    <section class="budget-grid">
+      <!-- Left: create budget -->
+      <div class="add-budget-card">
+        <h2>Set New Budget</h2>
+
+
+        <label class="field-label">Category</label>
+        <select id="budgetCategory">
+          <option value="">Select category</option>
+        </select>
+
+
+        <label class="field-label">Budget amount</label>
+        <input type="number" id="budgetAmount" placeholder="e.g. 300" min="0" step="0.01">
+
+
+        <label class="field-label">Period</label>
+        <select id="budgetPeriod">
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly" selected>Monthly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+
+
+        <button class="add-btn" onclick="addBudget()">Save Budget</button>
+        <p class="hint-text" id="budgetError"></p>
+      </div>
+
+
+      <!-- Right: summary / insight -->
+      <div class="insights-card">
+        <h2>Budget Overview</h2>
+        <div class="insight-row">
+          <span>Total Budget Limit</span>
+          <strong id="insightTotalLimit">$0.00</strong>
+        </div>
+        <div class="insight-row">
+          <span>Total Estimated Spent</span>
+          <strong id="insightTotalSpent">$0.00</strong>
+        </div>
+        <div class="insight-row">
+          <span>Estimated Remaining</span>
+          <strong id="insightRemaining">$0.00</strong>
+        </div>
+        <div class="insight-row">
+          <span>Utilisation</span>
+          <strong id="insightUtilisation">0%</strong>
+        </div>
+
+
+        <p class="insight-note" id="insightNote">Set budgets to start tracking your limits.</p>
+        <div class="utilisation-wrapper">
+            <div id="utilisationRing" class="utilisation-ring">0%</div>
+        </div>
+
+
+        <div id="budgetOverviewGraph"></div>
+
+
+
+
+        <!-- injected by JS: ring + mini graph -->
+      </div>
+    </section>
+
+
+    <h2 class="subtitle">Your Budgets</h2>
+
+
+    <div id="budgetList" class="budget-list"></div>
+
+
+    <div id="budgetPagination" class="pagination-bar"></div>
+  </div>
+
+
+  <!-- ============================
+       BUDGET MODAL (Edit / Delete)
+  =============================== -->
+  <div id="budgetModal" class="modal">
+    <div class="modal-content">
+      <h2 id="budgetModalTitle">Edit Budget</h2>
+      <p id="budgetModalDesc" class="modal-desc">Update the budget details below.</p>
+
+
+      <!-- Edit form -->
+      <div id="budgetModalForm" class="modal-form">
+        <label class="field-label" for="modalLimitAmount">Budget amount</label>
+        <input type="number" id="modalLimitAmount" min="0" step="0.01" placeholder="e.g. 300">
+
+
+        <label class="field-label" for="modalPeriod">Period</label>
+        <select id="modalPeriod">
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </div>
+
+
+      <!-- Delete confirmation -->
+      <div id="budgetModalDelete" class="modal-delete" style="display:none;">
+        <p>This action cannot be undone.</p>
+      </div>
+
+
+      <div class="modal-buttons">
+        <button id="budgetModalCancel" class="btn ghost">Cancel</button>
+        <button id="budgetModalConfirm" class="btn primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ============================
+      NOTIFICATION SETTINGS MODAL
+  ============================= -->
+  <div id="notifModal" class="modal notif-modal">
+    <div class="modal-content notif-modal">
+      <div class="modal-head">
+        <h2>🔔 Notification Settings</h2>
+        <button id="notifClose" class="modal-x" aria-label="Close">×</button>
+      </div>
+
+
+      <div class="modal-section">
+        <h3>Alert Methods</h3>
+
+        <label class="check-row">
+          <input type="checkbox" id="notifBrowser" />
+          <span>Browser Notifications</span>
+        </label>
+      </div>
+
+
+      <hr class="modal-divider" />
+
+
+      <div class="modal-section">
+        <h3>Budget Alerts</h3>
+
+
+        <label class="check-row">
+          <input type="checkbox" id="notifEnableBudget" />
+          <span>Enable Budget Alerts</span>
+        </label>
+
+
+        <div class="slider-wrap">
+          <div class="slider-title">Alert when budget reaches:</div>
+          <div class="slider-row">
+            <input type="range" id="notifThreshold" min="10" max="100" step="5" />
+            <div class="slider-val"><span id="notifThresholdVal">80</span>%</div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="modal-section">
+        <h3>Categories to Notify</h3>
+
+
+        <label class="radio-row">
+          <input type="radio" name="notifFilterMode" value="all" checked />
+          <span>All Categories</span>
+        </label>
+
+
+        <label class="radio-row">
+          <input type="radio" name="notifFilterMode" value="selected" />
+          <span>Selected Categories Only</span>
+        </label>
+
+
+        <div id="notifChipsWrap" class="chips-wrap" style="display:none;">
+          <!-- chips injected -->
+        </div>
+      </div>
+
+
+      <div class="modal-buttons">
+        <button id="notifSave" class="btn primary">💾 Save Settings</button>
+        <button id="notifCancel" class="btn ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <script>
+    function checkAuth() {
+      const token = localStorage.getItem('token');
+      const user = localStorage.getItem('user');
+
+
+      if (!token || !user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+
+      const userData = JSON.parse(user);
+      document.getElementById('userName').textContent = userData.name;
+
+
+      const initials = userData.name
+        .split(" ")
+        .map(n => n[0])
+        .join("")
+        .toUpperCase();
+
+    }
+
+
+    function logout() {
+      // NOTE: we keep confirm here (logout is ok), but you can convert it too if you want
+      if (confirm("Are you sure you want to logout?")) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        window.location.href = "login.html";
+      }
+    }
+
+
+    const toggle = document.getElementById("darkToggle");
+    toggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("darkMode", document.body.classList.contains("dark"));
+      toggle.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+    });
+
+
+    if (localStorage.getItem("darkMode") === "true") {
+      document.body.classList.add("dark");
+      toggle.textContent = "☀️";
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      await window.loadUserProfile?.({
+        nameElId: "userName",
+        avatarElId: "userAvatar",
+        profileEndpoint: "/profile",
+      });
+
+      await loadPage(false);
+    });
+
+    function initMobileNavDropdown(){
+        const btn = document.getElementById("navMenuBtn");
+        const dd = document.getElementById("navDropdown");
+        if (!btn || !dd) return;
+
+        const mq = window.matchMedia("(max-width: 968px)");
+
+        function open(){
+            dd.classList.add("open");
+            btn.setAttribute("aria-expanded","true");
+            dd.setAttribute("aria-hidden","false");
+        }
+        function close(){
+            dd.classList.remove("open");
+            btn.setAttribute("aria-expanded","false");
+            dd.setAttribute("aria-hidden","true");
+        }
+        function toggle(){
+            dd.classList.contains("open") ? close() : open();
+        }
+
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggle();
+        });
+
+        dd.addEventListener("click", (e) => e.stopPropagation());
+
+        document.addEventListener("click", () => close());
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") close();
+        });
+
+        // ✅ KEY FIX: if user resizes to desktop, auto-close
+        mq.addEventListener("change", () => {
+            if (!mq.matches) close();
+        });
+
+        // also safe on any resize
+        window.addEventListener("resize", () => {
+            if (!mq.matches) close();
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        initMobileNavDropdown();
+    });
+
+    checkAuth();
+  </script>
+
+  <script src="scripts/profile-ui.js"></script>
+  <script src="scripts/budget.js"></script>
+  <script src="scripts/notification.js"></script>
+
+
+</body>
+</html>

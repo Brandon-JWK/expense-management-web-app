@@ -1,0 +1,273 @@
+/* Red button - destructive action */
+.red-btn {
+  background-color: #f56565; /* red */
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.red-btn:hover {
+  background-color: #c53030; /* darker red on hover */
+}
+
+.red-btn:active {
+  transform: scale(0.97); /* small press effect */
+}
+/* Add this to your main CSS file (dashboard.css or common.css) */
+
+/* Notification Button Styling */
+.notification-btn {
+    position: relative;
+    background: none;
+    border: none;
+    color: var(--text-primary, #2d3748);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+}
+
+.notification-btn:hover {
+    background: rgba(102, 126, 234, 0.1);
+    color: var(--primary-color, #667eea);
+}
+
+.notification-badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: #ef4444;
+    color: white;
+    font-size: 0.65rem;
+    font-weight: bold;
+    padding: 2px 5px;
+    border-radius: 10px;
+    min-width: 18px;
+    text-align: center;
+}
+
+/* User Section Layout */
+.user-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* User Avatar Styling */
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #764ba2;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1rem;
+    text-transform: uppercase;
+    /* Remove any default background image */
+    background-size: cover;
+    background-position: center;
+}
+
+/* Theme Toggle */
+.theme-toggle {
+    background: none;
+    border: 1px solid rgba(102, 126, 234, 0.3);
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.theme-toggle:hover {
+    background: rgba(102, 126, 234, 0.1);
+    border-color: var(--primary-color);
+}
+
+/* Dark theme adjustments */
+[data-theme="dark"] .notification-btn {
+    color: #e2e8f0;
+}
+
+[data-theme="dark"] .notification-btn:hover {
+    background: rgba(102, 126, 234, 0.2);
+}
+
+[data-theme="dark"] .theme-toggle {
+    color: #e2e8f0;
+    border-color: rgba(226, 232, 240, 0.3);
+}
+.red-btn:disabled {
+  background-color: #f9a8a8; /* light red if disabled */
+  cursor: not-allowed;
+}
+
+#toastContainer {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast {
+  padding: 10px 15px;
+  border-radius: 5px;
+  background: #48bb78; /* success default */
+  color: white;
+  min-width: 200px;
+  max-width: 300px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.toast.error {
+  background: #f56565;
+}
+
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Table actions buttons */
+.actions .btn {
+  padding: 4px 10px;
+  margin: 0 3px;
+  border: none;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.actions .recover-btn {
+  background-color: #38a169; /* green */
+  color: #fff;
+}
+
+.actions .recover-btn:hover {
+  background-color: #2f855a;
+}
+
+.actions .delete-btn {
+  background-color: #e53e3e; /* red */
+  color: #fff;
+}
+
+.actions .delete-btn:hover {
+  background-color: #c53030;
+}
+
+/* Optional: Align buttons nicely */
+#deletedTable td.actions {
+  text-align: center;
+  white-space: nowrap;
+}
+
+#paginationControls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;          /* space between buttons */
+  margin: 15px 0;     /* space above & below */
+}
+
+#paginationControls button {
+  padding: 5px 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background: white;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+#paginationControls button:hover {
+  background: #f0f0f0;
+}
+
+#pageNumbers {
+  display: flex;
+  gap: 5px;
+}
+
+.page-btn {
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.page-btn:hover {
+  background: #eee;
+}
+/* ===== DARK MODE TABLE ===== */
+
+html[data-theme="dark"] body {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .container h2 {
+  color: #e2e8f0;
+}
+
+/* table */
+html[data-theme="dark"] #deletedTable {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+/* header */
+html[data-theme="dark"] #deletedTable th {
+  background: linear-gradient(90deg, #4c51bf, #6b46c1);
+  color: white;
+}
+
+/* rows */
+html[data-theme="dark"] #deletedTable td {
+  border-color: #334155;
+}
+
+/* alternating rows */
+html[data-theme="dark"] #deletedTable tr:nth-child(even) {
+  background: #0f172a;
+}
+
+/* hover */
+html[data-theme="dark"] #deletedTable tr:hover {
+  background: rgba(59,130,246,0.25);
+}
+
+/* pagination */
+html[data-theme="dark"] #paginationControls button {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+}
+
+html[data-theme="dark"] #paginationControls button:hover {
+  background: #4c51bf;
+  color: white;
+}

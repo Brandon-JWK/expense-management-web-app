@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - Expense Tracker</title>
+    <link rel="stylesheet" href="categories.css">
+    <link rel="stylesheet" href="notifications.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-brand">Expense Tracker</div>
+        <div class="navbar-menu">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="categories.html" class="active">Categories</a>
+            <a href="budget.html">Budget</a>
+            <a href="history.html">History</a>
+            <a href="profile.html">Profile</a>
+            <a href="feedback.html">Feedback</a>
+        </div>
+        <!-- Mobile dropdown menu button -->
+        <button id="navMenuBtn" class="nav-menu-btn" aria-label="Open menu" aria-expanded="false">
+        ☰ Menu
+        </button>
+
+        <!-- Mobile dropdown panel -->
+        <div id="navDropdown" class="nav-dropdown" aria-hidden="true">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="categories.html">Categories</a>
+        <a href="budget.html" class="active">Budget</a>
+        <a href="history.html">History</a>
+        <a href="profile.html">Profile</a>
+        </div>
+        <button id="notifBell" class="icon-btn" title="Notifications">🔔</button>
+        <button id="themeToggle" class="btn theme-toggle" title="Toggle Theme">🌙</button>
+        <div class="user-section">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar"></div>
+                <span class="user-name" id="userName"></span>
+            </div>
+        </div>
+        <!-- Logout Button -->
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <div class="container">
+        <h1 class="title">Manage Categories</h1>
+
+        <!-- Add Category -->
+        <div class="add-category-card">
+            <h2>Add New Category</h2>
+
+            <label class="field-label">Category name</label>
+            <input type="text" id="categoryName" placeholder="e.g. Food, Transport">
+
+            <div class="color-picker">
+                <label class="field-label" for="categoryColor">Color (optional)</label>
+                <div class="color-row">
+                    <input type="color" id="categoryColor" value="#667eea">
+                    <span class="color-hint">Leave as-is or choose your own.</span>
+                </div>
+            </div>
+
+            <button class="add-btn" onclick="addCategory()">Add Category</button>
+            <p id="categoryError" class="hint-text"></p>
+        </div>
+
+        <div class="categories-section-header">
+            <h2>Your Categories</h2>
+            <span>Organise where your money goes.</span>
+        </div>
+
+        <div id="categoryList" class="category-list">
+            <!-- categories -->
+        </div>
+
+        <div id="categoryPagination" class="pagination-bar">
+            <!-- pagination -->
+        </div>
+    </div>
+
+    <!-- ============================
+      NOTIFICATION SETTINGS MODAL
+    ============================= -->
+    <div id="notifModal" class="modal notif-modal">
+        <div class="modal-content notif-modal">
+        <div class="modal-head">
+            <h2>🔔 Notification Settings</h2>
+            <button id="notifClose" class="modal-x" aria-label="Close">×</button>
+        </div>
+
+
+        <div class="modal-section">
+            <h3>Alert Methods</h3>
+
+            <label class="check-row">
+            <input type="checkbox" id="notifBrowser" />
+            <span>Browser Notifications</span>
+            </label>
+        </div>
+
+
+        <hr class="modal-divider" />
+
+
+        <div class="modal-section">
+            <h3>Budget Alerts</h3>
+
+
+            <label class="check-row">
+            <input type="checkbox" id="notifEnableBudget" />
+            <span>Enable Budget Alerts</span>
+            </label>
+
+
+            <div class="slider-wrap">
+            <div class="slider-title">Alert when budget reaches:</div>
+            <div class="slider-row">
+                <input type="range" id="notifThreshold" min="10" max="100" step="5" />
+                <div class="slider-val"><span id="notifThresholdVal">80</span>%</div>
+            </div>
+            </div>
+        </div>
+
+
+        <div class="modal-section">
+            <h3>Categories to Notify</h3>
+
+
+            <label class="radio-row">
+            <input type="radio" name="notifFilterMode" value="all" checked />
+            <span>All Categories</span>
+            </label>
+
+
+            <label class="radio-row">
+            <input type="radio" name="notifFilterMode" value="selected" />
+            <span>Selected Categories Only</span>
+            </label>
+
+
+            <div id="notifChipsWrap" class="chips-wrap" style="display:none;">
+            <!-- chips injected -->
+            </div>
+        </div>
+
+
+        <div class="modal-buttons">
+            <button id="notifSave" class="btn primary">💾 Save Settings</button>
+            <button id="notifCancel" class="btn ghost">Cancel</button>
+        </div>
+        </div>
+    </div>
+
+    <script>
+    function checkAuth() {
+        const token = localStorage.getItem('token');
+        const user = localStorage.getItem('user');
+
+        if (!token || !user) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const userData = JSON.parse(user);
+
+        document.getElementById('userName').textContent = userData.name;
+
+        const initials = userData.name
+            .split(" ")
+            .map(n => n[0])
+            .join("")
+            .toUpperCase();
+
+    }
+
+    function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            window.location.href = "login.html";
+        }
+    }
+
+    // ✅ Theme toggle aligned with Profile page (data-theme)
+    const toggle = document.getElementById("themeToggle");
+
+    function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        if (toggle) toggle.textContent = theme === "dark" ? "☀️" : "🌙";
+    }
+
+    toggle?.addEventListener("click", () => {
+        const current = document.documentElement.dataset.theme || "light";
+        const next = current === "light" ? "dark" : "light";
+        localStorage.setItem("theme", next);
+        applyTheme(next);
+    });
+
+    // Load saved theme
+    applyTheme(localStorage.getItem("theme") || "light");
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        await window.loadUserProfile?.({
+            nameElId: "userName",
+            avatarElId: "userAvatar",
+            profileEndpoint: "/profile",
+        });
+    });
+
+    function initMobileNavDropdown(){
+        const btn = document.getElementById("navMenuBtn");
+        const dd = document.getElementById("navDropdown");
+        if (!btn || !dd) return;
+
+        const mq = window.matchMedia("(max-width: 968px)");
+
+        function open(){
+            dd.classList.add("open");
+            btn.setAttribute("aria-expanded","true");
+            dd.setAttribute("aria-hidden","false");
+        }
+        function close(){
+            dd.classList.remove("open");
+            btn.setAttribute("aria-expanded","false");
+            dd.setAttribute("aria-hidden","true");
+        }
+        function toggle(){
+            dd.classList.contains("open") ? close() : open();
+        }
+
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggle();
+        });
+
+        dd.addEventListener("click", (e) => e.stopPropagation());
+
+        document.addEventListener("click", () => close());
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") close();
+        });
+
+        // ✅ KEY FIX: if user resizes to desktop, auto-close
+        mq.addEventListener("change", () => {
+            if (!mq.matches) close();
+        });
+
+        // also safe on any resize
+        window.addEventListener("resize", () => {
+            if (!mq.matches) close();
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        initMobileNavDropdown();
+    });
+
+    checkAuth();
+    </script>
+<script>
+  (function() {
+    // 1. Grab the latest data from LocalStorage
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    const token = localStorage.getItem("token");
+
+    // 2. Security: If no token, kick them to login
+    if (!token && !window.location.href.includes('login.html')) {
+        window.location.href = '/login.html';
+    }
+
+    // 3. The Sync: Find elements and force-update them
+    const avatar = document.getElementById('userAvatar');
+    const nameDisplay = document.getElementById('userName');
+
+    if (nameDisplay) nameDisplay.textContent = user.username || user.name || 'User';
+
+    if (avatar) {
+      if (user.profile_picture_url) {
+        avatar.style.background = `url('${user.profile_picture_url}') center/cover no-repeat`;
+        avatar.textContent = ''; // Clear initials
+      } else {
+        avatar.textContent = (user.username || 'U').charAt(0).toUpperCase();
+        avatar.style.background = '#764ba2'; // Default color
+      }
+    }
+  })();
+</script>
+    <!-- ============================
+     CATEGORY MODAL (Edit / Delete)
+    =============================== -->
+    <div id="categoryModal" class="modal">
+    <div class="modal-content">
+        <h2 id="modalTitle">Edit Category</h2>
+        <p id="modalDesc" class="modal-desc">Update the category details below.</p>
+
+        <!-- Edit form -->
+        <div id="modalForm" class="modal-form">
+        <label class="field-label" for="modalCategoryName">Category name</label>
+        <input type="text" id="modalCategoryName" placeholder="e.g. Food">
+
+        <label class="field-label" for="modalCategoryColor">Color</label>
+        <div class="modal-color-row">
+            <input type="color" id="modalCategoryColor" value="#667eea">
+            <span class="color-hint">Pick a color for the category.</span>
+        </div>
+        </div>
+
+        <!-- Delete confirmation -->
+        <div id="modalDelete" class="modal-delete" style="display:none;">
+        <p>This action cannot be undone.</p>
+        </div>
+
+        <div class="modal-buttons">
+        <button id="modalCancelBtn" class="btn ghost">Cancel</button>
+        <button id="modalConfirmBtn" class="btn primary">Save</button>
+        </div>
+    </div>
+    </div>
+
+    <script src="scripts/profile-ui.js"></script>
+    <script src="scripts/categories.js"></script>
+    <script src="scripts/notification.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+**/.qa/
+**/node_modules/
+**/dist/
+**/test-results/
+**/playwright-report/
+*.log
+/original/source/.github/
+/original/source/**/uploads/
+/original/source/src/public/images/
+/original/source/debug*
+/original/source/e2e/debug.spec.js
+/original/review/*
+!/original/review/*.png
+/revamp/evidence/*
+!/revamp/evidence/*.png

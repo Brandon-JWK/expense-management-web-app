@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notification UI Demo</title>
+
+  <!-- link to the CSS you pasted -->
+  <link rel="stylesheet" href="notification.css" />
+</head>
+<body>
+
+  <!-- Example bell button (matches .icon-btn) -->
+  <button id="notifBell" class="icon-btn" title="Notifications">🔔</button>
+
+  <!-- Toast (matches .toast styles) -->
+  <div id="toast" class="toast">Saved ✅</div>
+
+  <!-- =====================================================
+       NOTIFICATION CENTER MODAL
+       ID must be notifCenterModal (your CSS depends on this)
+  ====================================================== -->
+  <div id="notifCenterModal" class="modal notif-center">
+    <div class="modal-content">
+      <div class="notif-center-head">
+        <h2 class="notif-center-title">🔔 Notification Centre</h2>
+        <button id="notifCenterClose" class="modal-x" aria-label="Close">×</button>
+      </div>
+
+      <div class="notif-center-actions">
+        <button id="notifOpenSettings" class="btn ghost">⚙️ Settings</button>
+        <button id="notifMarkAllRead" class="btn primary">✅ Mark all as read</button>
+        <button id="notifClearAll" class="btn danger">🧹 Clear</button>
+      </div>
+
+      <div id="notifList" class="notif-list">
+        <!-- Example unread notification card -->
+        <div class="notif-item unread">
+          <div class="notif-top">
+            <div class="notif-title">Budget threshold reached</div>
+            <div class="notif-time">Just now</div>
+          </div>
+
+          <div class="notif-body">
+            You’ve used <b>80%</b> of your “Food” budget.
+          </div>
+
+          <div class="notif-bottom">
+            <div class="notif-meta">
+              <span class="notif-pill">Budget</span>
+              <span class="notif-pill">Food</span>
+            </div>
+
+            <div class="notif-actions">
+              <button class="btn sm primary" data-action="mark-read">Mark read</button>
+              <button class="btn sm danger" data-action="delete">Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Example read notification card -->
+        <div class="notif-item">
+          <div class="notif-top">
+            <div class="notif-title">Expense added</div>
+            <div class="notif-time">10 min ago</div>
+          </div>
+
+          <div class="notif-body">
+            Expense <b>$12.50</b> added under “Transport”.
+          </div>
+
+          <div class="notif-bottom">
+            <div class="notif-meta">
+              <span class="notif-pill">Expense</span>
+              <span class="notif-pill">Transport</span>
+            </div>
+
+            <div class="notif-actions">
+              <button class="btn sm danger" data-action="delete">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:10px;">
+        <button id="notifCenterCloseBottom" class="btn ghost">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       NOTIFICATION SETTINGS MODAL
+       ID must be notifModal (your CSS depends on this)
+       (IDs inside are what your notification.js usually expects)
+  ====================================================== -->
+  <div id="notifModal" class="modal notif-modal">
+    <div class="modal-content">
+      <div class="notif-center-head">
+        <h2 class="notif-center-title">⚙️ Notification Settings</h2>
+        <button id="notifClose" class="modal-x" aria-label="Close">×</button>
+      </div>
+
+      <!-- Minimal settings UI (IDs match what you used before) -->
+      <div style="margin-top:14px; display:grid; gap:14px;">
+        <label style="display:flex; align-items:center; gap:10px;">
+          <input type="checkbox" id="notifBrowser" />
+          <span><b>Browser Notifications</b></span>
+        </label>
+
+        <label style="display:flex; align-items:center; gap:10px;">
+          <input type="checkbox" id="notifEnableBudget" />
+          <span><b>Enable Budget Alerts</b></span>
+        </label>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b>Alert threshold</b>
+            <span><b id="notifThresholdVal">80</b>%</span>
+          </div>
+          <input type="range" id="notifThreshold" min="10" max="100" step="5" value="80" style="width:100%; margin-top:10px;">
+        </div>
+
+        <div>
+          <b>Categories to Notify</b>
+          <div style="display:grid; gap:8px; margin-top:10px;">
+            <label style="display:flex; align-items:center; gap:10px;">
+              <input type="radio" name="notifFilterMode" value="all" checked />
+              <span>All Categories</span>
+            </label>
+
+            <label style="display:flex; align-items:center; gap:10px;">
+              <input type="radio" name="notifFilterMode" value="selected" />
+              <span>Selected Categories Only</span>
+            </label>
+          </div>
+
+          <div id="notifChipsWrap" style="display:none; margin-top:12px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;">
+            <!-- chips injected by JS -->
+            <button type="button" class="btn ghost">Food</button>
+            <button type="button" class="btn ghost">Transport</button>
+            <button type="button" class="btn ghost">Shopping</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px;">
+        <button id="notifCancel" class="btn ghost">Cancel</button>
+        <button id="notifSave" class="btn primary">💾 Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="notification.js"></script>
+
+</body>
+</html>

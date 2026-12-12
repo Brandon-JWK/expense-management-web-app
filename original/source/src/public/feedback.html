@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback - Expense Tracker</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Expanded Form Styling */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .feedback-card {
+            background: #ffffff;
+            padding: 60px;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            max-width: 850px;
+            margin: 0 auto 60px;
+        }
+
+        .feedback-card h2 {
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .star {
+            font-size: 50px;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .star:hover { transform: scale(1.2); }
+        .star.active { color: #f59e0b; }
+
+        /* Inputs */
+        #title {
+            font-size: 1.2rem;
+            padding: 20px !important;
+            margin-bottom: 25px !important;
+            border-radius: 15px !important;
+            border: 2px solid #e2e8f0;
+        }
+
+        #comment {
+            font-size: 1.1rem;
+            padding: 20px !important;
+            height: 180px !important;
+            margin-bottom: 25px !important;
+            border-radius: 15px !important;
+            border: 2px solid #e2e8f0;
+            line-height: 1.6;
+        }
+
+        .checkbox-group {
+            margin: 20px 0 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+        }
+
+        #isAnonymous {
+            width: 20px;
+            height: 20px;
+        }
+
+        #submitBtn {
+            font-size: 1.3rem;
+            padding: 20px;
+            border-radius: 15px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: pointer;
+            background: #667eea;
+            color: white;
+            border: none;
+            transition: opacity 0.3s;
+        }
+        #submitBtn:hover { opacity: 0.9; }
+
+        /* List Spacing */
+        .feedback-item {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 8px solid #667eea;
+        }
+
+        .feedback-item p {
+            font-size: 1.1rem;
+            margin: 20px 0;
+        }
+
+        /* Action Buttons - Requested Colors */
+        .btn-edit {
+            background-color: #3b82f6 !important; /* Blue */
+            color: white !important;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-delete {
+            background-color: #ef4444 !important; /* Red */
+            color: white !important;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-edit:hover, .btn-delete:hover {
+            opacity: 0.85;
+        }
+
+        .alert { 
+            padding: 20px; 
+            font-size: 1.1rem;
+            border-radius: 15px; 
+            margin-bottom: 30px; 
+            display: none; 
+            text-align: center; 
+        }
+        .alert-success { background: #d1fae5; color: #065f46; border: 2px solid #10b981; }
+        .alert-error { background: #fee2e2; color: #991b1b; border: 2px solid #ef4444; }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="navbar-brand">💰 Expense Tracker</div>
+    <div class="navbar-menu">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="categories.html">Categories</a>
+        <a href="budget.html">Budget</a>
+        <a href="history.html">History</a>
+        <a href="profile.html">Profile</a>
+        <a href="badges.html">Badges</a>
+        <a href="feedback.html">Feedback</a>
+    </div>
+    <div class="user-section">
+        <!-- Notification Button -->
+        <button id="notificationSettingsBtn" class="notification-btn" title="Notification Settings">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+        </button>
+        
+        <!-- User Info -->
+        <div class="user-info">
+            <div class="user-avatar" id="userAvatar"></div>
+            <span class="user-name" id="userName"></span>
+        </div>
+        
+        <!-- Theme Toggle -->
+        <button id="themeToggle" class="btn theme-toggle" title="Toggle Theme">🌙</button>
+        
+        <!-- Logout Button -->
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+
+    <div class="container">
+        <div id="alertBox" class="alert"></div>
+
+        <div class="feedback-card">
+            <h2>Your Feedback</h2>
+            <form id="feedbackForm">
+                <input type="hidden" id="editId">
+                <div class="star-rating">
+                    <span class="star" data-rating="1">★</span>
+                    <span class="star" data-rating="2">★</span>
+                    <span class="star" data-rating="3">★</span>
+                    <span class="star" data-rating="4">★</span>
+                    <span class="star" data-rating="5">★</span>
+                </div>
+                <input type="hidden" id="ratingValue" required>
+                
+                <input type="text" id="title" placeholder="Title" required style="width:100%;">
+                
+                <textarea id="comment" placeholder="Describe your experience..." required style="width:100%;"></textarea>
+                
+                <div class="checkbox-group">
+                    <input type="checkbox" id="isAnonymous">
+                    <label for="isAnonymous">Confirm post</label>
+                </div>
+                
+                <button type="submit" id="submitBtn" style="width:100%;">Submit Feedback</button>
+            </form>
+        </div>
+
+        <div id="feedbackList" style="max-width:850px; margin: 0 auto;"></div>
+    </div>
+
+    <script>
+        const stars = document.querySelectorAll('.star');
+        const ratingInput = document.getElementById('ratingValue');
+        const token = localStorage.getItem('token');
+        const userData = JSON.parse(localStorage.getItem('user') || '{}');
+        const alertBox = document.getElementById('alertBox');
+
+        stars.forEach(s => s.addEventListener('click', () => {
+            ratingInput.value = s.dataset.rating;
+            stars.forEach(st => st.classList.toggle('active', st.dataset.rating <= s.dataset.rating));
+        }));
+
+        function showAlert(message, type = 'success') {
+            alertBox.textContent = message;
+            alertBox.className = `alert alert-${type}`;
+            alertBox.style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(() => { alertBox.style.display = 'none'; }, 5000);
+        }
+
+        async function loadFeedback() {
+            try {
+                const res = await fetch('/api/feedback', { 
+                    headers: { 'Authorization': `Bearer ${token}` } 
+                });
+                const result = await res.json();
+                const list = document.getElementById('feedbackList');
+                list.innerHTML = '<h3 style="font-size: 1.5rem; margin-bottom: 20px;">Recent Activity</h3>';
+                
+                if (!result.data || result.data.length === 0) {
+                    list.innerHTML += '<p style="text-align:center; color:#888;">No feedback yet. Be the first!</p>';
+                    return;
+                }
+                
+                result.data.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'feedback-item';
+                    div.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center">
+                            <strong style="font-size:1.3rem;">${escapeHtml(item.title || 'Untitled')}</strong>
+                            <span style="color:#f59e0b; font-size:1.2rem;">${'★'.repeat(item.rating)}</span>
+                        </div>
+                        <p>${escapeHtml(item.comment)}</p>
+                        <small style="color:#718096">By: ${escapeHtml(item.display_name)}</small>
+                        ${item.user_id === userData.id ? `
+                            <div style="margin-top:20px; display:flex; gap:15px;">
+                                <button class="btn-edit" onclick="setEdit('${item.id}','${escapeHtml(item.title || '')}',\`${escapeHtml(item.comment)}\`,${item.rating})">Edit</button>
+                                <button class="btn-delete" onclick="deleteFeedback('${item.id}')">Delete</button>
+                            </div>` : ''}`;
+                    list.appendChild(div);
+                });
+            } catch (error) {
+                console.error('Error loading feedback:', error);
+            }
+        }
+
+        document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                id: document.getElementById('editId').value || null,
+                title: document.getElementById('title').value,
+                comment: document.getElementById('comment').value,
+                rating: parseInt(ratingInput.value),
+                isAnonymous: document.getElementById('isAnonymous').checked
+            };
+            if (!payload.rating) { showAlert('Please select a rating', 'error'); return; }
+
+            try {
+                const res = await fetch('/api/feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                if (result.success) {
+                    showAlert(result.message || 'Success!', 'success');
+                    document.getElementById('feedbackForm').reset();
+                    document.getElementById('editId').value = '';
+                    document.getElementById('submitBtn').innerText = 'Submit Feedback';
+                    stars.forEach(st => st.classList.remove('active'));
+                    loadFeedback();
+                }
+            } catch (error) { showAlert('Error submitting feedback', 'error'); }
+        });
+
+        function setEdit(id, title, comment, rating) {
+            document.getElementById('editId').value = id;
+            document.getElementById('title').value = title;
+            document.getElementById('comment').value = comment;
+            ratingInput.value = rating;
+            stars.forEach(st => st.classList.toggle('active', st.dataset.rating <= rating));
+            document.getElementById('submitBtn').innerText = 'Update Feedback';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function deleteFeedback(id) {
+            if (!confirm('Delete this feedback?')) return;
+            try {
+                const res = await fetch(`/api/feedback/${id}`, { 
+                    method: 'DELETE', 
+                    headers: { 'Authorization': `Bearer ${token}` } 
+                });
+                if (res.ok) { showAlert('Deleted', 'success'); loadFeedback(); }
+            } catch (error) { showAlert('Error', 'error'); }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        loadFeedback();
+        // ✅ FIXED: Theme toggle using data-theme attribute
+      const toggle = document.getElementById("themeToggle");
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        if (toggle) toggle.textContent = theme === "dark" ? "☀️" : "🌙";
+      }
+
+      toggle?.addEventListener("click", () => {
+        const current = document.documentElement.dataset.theme || "light";
+        const next = current === "light" ? "dark" : "light";
+        localStorage.setItem("theme", next);
+        applyTheme(next);
+      });
+
+      // Load saved theme
+      applyTheme(localStorage.getItem("theme") || "light");
+    </script>
+     <script>
+      (function() {
+        // Sync user profile data
+        const user = JSON.parse(localStorage.getItem("user") || "{}");
+        const token = localStorage.getItem("token");
+
+        // Security check
+        if (!token && !window.location.href.includes('login.html')) {
+            window.location.href = '/login.html';
+        }
+
+        // Update avatar and username
+        const avatar = document.getElementById('userAvatar');
+        const nameDisplay = document.getElementById('userName');
+
+        if (nameDisplay) nameDisplay.textContent = user.username || user.name || 'User';
+
+        if (avatar) {
+          if (user.profile_picture_url) {
+            avatar.style.background = `url('${user.profile_picture_url}') center/cover no-repeat`;
+            avatar.textContent = '';
+          } else {
+            avatar.textContent = (user.username || 'U').charAt(0).toUpperCase();
+            avatar.style.background = '#764ba2';
+          }
+        }
+      })();
+    </script>
+</body>
+</html>

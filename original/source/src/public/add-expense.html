@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Expense - Expense Tracker</title>
+    <link rel="stylesheet" href="add-expense.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-brand">Expense Tracker</div>
+
+        <div class="navbar-menu">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="categories.html">Categories</a>
+            <a href="budget.html">Budget</a>
+            <a href="history.html">History</a>
+            <a href="profile.html">Profile</a>
+        </div>
+
+        
+
+        <div class="user-section">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar"></div>
+                <span class="user-name" id="userName"></span>
+            </div>
+             <button id="themeToggle" class="btn theme-toggle">🌙</button>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+        
+        <!-- Theme Toggle -->
+        <button id="themeToggle" class="btn theme-toggle" title="Toggle Theme">🌙</button>
+        
+        <!-- Logout Button -->
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+
+    <div class="container">
+        <h1 class="title">Add New Expense</h1>
+
+        <div class="expense-form">
+            <label>Category</label>
+            <select id="expenseCategory">
+                <option value="">Select category</option>
+            </select>
+
+            <label>Amount</label>
+            <input type="number" id="expenseAmount" placeholder="Enter amount">
+
+            <label>Description (optional)</label>
+            <input type="text" id="expenseDescription" placeholder="Enter description">
+
+            <label>Date</label>
+            <input type="date" id="expenseDate">
+
+            <button class="submit-btn" onclick="createExpense()">Save Expense</button>
+        </div>
+    </div>
+    <script>
+    function checkAuth() {
+        const token = localStorage.getItem('token');
+        const user = localStorage.getItem('user');
+
+        if (!token || !user) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const userData = JSON.parse(user);
+
+        // Display user's name
+        document.getElementById('userName').textContent = userData.name;
+
+        // Display initials in avatar
+        const initials = userData.name
+            .split(" ")
+            .map(n => n[0])
+            .join("")
+            .toUpperCase();
+
+    }
+
+    function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            window.location.href = "login.html";
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        await window.loadUserProfile?.({
+            nameElId: "userName",
+            avatarElId: "userAvatar",
+            profileEndpoint: "/profile",
+        });
+    });
+
+    checkAuth();
+    </script>
+    <script src="scripts/profile-ui.js"></script>
+    <script src="scripts/add-expense.js"></script>
+</body>
+</html>
