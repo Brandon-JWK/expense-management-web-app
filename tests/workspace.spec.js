@@ -143,6 +143,89 @@ test('two tabs cannot silently overwrite a stale local version',async({page:p,co
   await click(second,'Save expense');
   await expect(second.locator('#error')).toContainText('another tab');
 });
+test('pointer feedback and keyboard focus work through refreshes and dialogs',async({page:p})=>{
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  const month=button(p,'Previous month');
+  await month.hover();
+  await p.mouse.down();
+  await expect(month).toHaveCSS('transform','matrix(1, 0, 0, 1, 0, 1)');
+  await p.mouse.up();
+  await expect(button(p,'November 2026')).toHaveCount(0);
+  await expect(month).toBeFocused();
+  expect(await month.evaluate(el=>el.matches(':focus-visible'))).toBe(false);
+
+  await p.keyboard.press('Tab');
+  const picker=button(p,'October 2026');
+  await expect(picker).toBeFocused();
+  await expect(picker).toHaveCSS('outline-color','rgb(18, 107, 87)');
+  await expect(picker).toHaveCSS('outline-offset','-2px');
+  await p.keyboard.press('Enter');
+  await expect(p.getByLabel('Month',{exact:true})).toBeFocused();
+  await p.keyboard.press('Escape');
+  await expect(picker).toBeFocused();
+
+  await click(p,'Budgets');
+  const period=p.getByLabel('Budget period');
+  await period.focus();
+  await period.selectOption('weekly');
+  await expect(period).toBeFocused();
+  await expect(p.locator('.empty')).toContainText('No weekly budgets');
+});
+
+test('motion plays on content changes and respects reduced motion',async({page:p})=>{
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  await p.evaluate(()=>{
+    window.motionEvents=[];
+    document.addEventListener('animationstart',event=>window.motionEvents.push(event.animationName));
+  });
+  await click(p,'Previous month');
+  await expect.poll(()=>p.evaluate(()=>window.motionEvents)).toEqual(expect.arrayContaining([
+    'content-in','trend-draw','meter-fill','segments-fill'
+  ]));
+  await click(p,'Add expense');
+  await expect(p.getByRole('dialog')).toHaveCSS('transition-duration',/0\.22s/);
+  await input(p,'name','Rehearsal purchase');await input(p,'amount','5.00');
+  await click(p,'Save expense');
+  await expect(p.locator('#notice')).toHaveText('Expense saved');
+  await expect.poll(()=>p.evaluate(()=>window.motionEvents)).toContain('notice-in');
+
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await p.reload();
+  await expect(p.locator('.metrics')).toHaveCSS('animation-name','none');
+  await expect(p.locator('.trend-line')).toHaveCSS('animation-name','none');
+  await expect(p.locator('.ring circle').first()).toHaveCSS('animation-name','none');
+  await expect(p.locator('.hero .meter span')).toHaveCSS('animation-name','none');
+  await expect(button(p,'Previous month')).toHaveCSS('transition-duration','0s');
+  await click(p,'Add expense');
+  await expect(p.getByRole('dialog')).toHaveCSS('transition-duration','0s');
+});
+
+test('mobile navigation animates, closes and restores focus',async({page:p})=>{
+  await p.setViewportSize({width:390,height:844});
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  const trigger=p.locator('#mobile button');
+  const drawer=p.locator('#rail');
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded','true');
+  await expect(drawer).toHaveCSS('transition-property','transform, visibility');
+  await expect(button(p,'Close navigation')).toBeFocused();
+  await p.keyboard.press('Escape');
+  await expect(trigger).toHaveAttribute('aria-expanded','false');
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await p.locator('#nav-scrim').click({position:{x:365,y:56}});
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await click(p,'Budgets');
+  await expect(p.getByRole('heading',{name:'Budgets'})).toBeVisible();
+  await expect(trigger).toHaveAttribute('aria-expanded','false');
+  await expect(drawer).toHaveCSS('visibility','hidden');
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await trigger.click();
+  await expect(drawer).toHaveCSS('transition-duration','0s');
+});
+
 for(const width of [320,390,768,1024,1280,1440]){
   test('navigation and viewport fit at '+width+' px',async({page:p})=>{
     await p.setViewportSize({width,height:900});

@@ -2,6 +2,8 @@
 (() => {
   const L=window.Ledger, i=window.icon, $=q=>document.querySelector(q);
   const rail=$('#rail'), main=$('#main'), dialog=$('#modal'), notice=$('#notice');
+  const mobileHeader=$('#mobile'), scrim=$('#nav-scrim'), skip=$('.skip');
+  const mobile=matchMedia('(max-width: 860px)');
   const STORAGE='expenses.sgd.v1', SAMPLE='2026-11-30';
   const money=n=>(n<0?'−':'')+'S$'+(Math.abs(n)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
@@ -39,12 +41,22 @@
   }
   function navigation(){
     const brand=`<div class="brand"><img src="mark.svg" alt="" width="35" height="35">Expense<span>Manager</span></div>`;
-    $('#mobile').innerHTML=brand+mini('menu','menu','Open navigation');
+    mobileHeader.innerHTML=brand+mini('menu','menu','Open navigation','aria-controls="rail" aria-expanded="false"');
     const nav=k=>btn('go',i(k)+cap(k),'nav',`data-page="${k}" ${page===k?'aria-current="page"':''}`);
     rail.innerHTML=`<div class="row">${brand}${mini('close-menu','close','Close navigation')}</div>
       <nav aria-label="Main"><p class="eyebrow">Workspace</p>${pages.slice(0,-1).map(nav).join('')}</nav>
       <div class="bottom">${nav('trash')}
       ${btn('workspace',`<span class="avatar">${i(user?'user':'layers')}</span><span class="identity"><b>${user?esc(user):sample?'Demo workspace':'My workspace'}</b><small>${user?'Signed in':sample?'Sample data':'This browser'}</small></span>${i('right',16)}`,'profile')}</div>`;
+  }
+  function setMenu(open,restoreFocus=false){
+    const trigger=mobileHeader.querySelector('button');
+    if(!trigger)return;
+    rail.classList.toggle('open',open);
+    rail.inert=mobile.matches&&!open;
+    main.inert=mobileHeader.inert=skip.inert=notice.inert=open;
+    trigger.setAttribute('aria-expanded',String(open));
+    if(open)rail.querySelector('button').focus();
+    else if(restoreFocus&&mobile.matches)trigger.focus();
   }
   function heading(){
     const actions={
@@ -99,10 +111,10 @@
       <div class="legend"><span>${monthName(date)}</span><span>${monthName(L.monthStep(m,-1)+'-01')}</span></div>
       ${s.spent||p.spent?`<div class="plot"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Cumulative spending in SGD by day. Use View data for figures.">
         <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#25b28f" stop-opacity=".23"/><stop offset="1" stop-color="#25b28f" stop-opacity=".01"/></linearGradient></defs>
-        ${grid}${ticks}<path d="${line(a)} L${x(a.length-1)},190 L${left},190Z" fill="url(#fade)"/>
+        ${grid}${ticks}<path class="trend-area" d="${line(a)} L${x(a.length-1)},190 L${left},190Z" fill="url(#fade)"/>
         <path d="${line(b)}" fill="none" stroke="#99a6b5" stroke-dasharray="5 5" stroke-width="2.2"/>
-        <path d="${line(a)}" fill="none" stroke="#098769" stroke-linejoin="round" stroke-width="3"/>
-        <circle cx="${x(a.length-1)}" cy="${y(s.spent)}" r="5"/>${targets}</svg><output hidden></output></div>`:nothing('No spending in either month.')}</section>`;
+        <path class="trend-line" pathLength="1" d="${line(a)}" fill="none" stroke="#098769" stroke-linejoin="round" stroke-width="3"/>
+        <circle class="trend-end" cx="${x(a.length-1)}" cy="${y(s.spent)}" r="5"/>${targets}</svg><output hidden></output></div>`:nothing('No spending in either month.')}</section>`;
   }
   function breakdown(s){
     const list=bySpend(s);
@@ -141,6 +153,11 @@
     return `<div class="row results"><b>${list.length} expenses · ${money(L.sum(list))}</b>
       ${btn('export',i('export',16)+'Export CSV','secondary',list.length?'':'disabled')}</div>
       ${list.length?rows(list.slice(start,start+10))+`<div class="pager">${mini('back','left','Previous page',index?'':'disabled')}Page ${index+1} of ${Math.ceil(list.length/10)}${mini('more','right','Next page',start+10>=list.length?'disabled':'')}</div>`:nothing('No matching expenses.',filter||query?link('entries','Clear filters'):link('expense','Record an expense'))}`;
+  }
+  function updateResults(enter=false){
+    const container=$('#results');
+    container.innerHTML=results();
+    if(enter)container.querySelector('.table,.empty').classList.add('enter');
   }
   function transactions(){
     return `<section class="box history"><div class="tools"><label class="search">${i('search',18)}
@@ -184,22 +201,36 @@
     const list=state.expenses.filter(e=>e.deleted).sort((a,b)=>b.date.localeCompare(a.date));
     return `<section class="box history"><div class="row"><h2>Deleted expenses · all dates</h2></div>${list.length?'<p>Choose an expense to restore it.</p>'+rows(list,true):nothing('Trash is empty.')}</section>`;
   }
-  function render(){
+  function render(enter=false){
+    // Full renders replace controls. Keep focus on the equivalent control when it survives.
+    const active=document.activeElement;
+    const focusMatches=()=>active.id?[main.querySelector('#'+CSS.escape(active.id))]:
+      [...main.querySelectorAll('button[data-action]')].filter(button=>
+        ['action','id','page'].every(key=>button.dataset[key]===active.dataset[key]));
+    const focusIndex=main.contains(active)&&active!==main?focusMatches().indexOf(active):-1;
     const s=L.summary(state,date), prev=L.shift(month(date)+'-01',-1);
     const p=validMonth(month(prev))?L.summary(state,prev):L.summary({...state,expenses:[]},'1900-01-01');
-    navigation();
     main.innerHTML=heading()+({overview,transactions,budgets,categories,insights,trash})[page](s,p);
+    if(enter)main.querySelectorAll(':scope > :not(.heading,.tools,.warn)').forEach(section=>section.classList.add('enter'));
+    if(focusIndex>=0){
+      const replacement=focusMatches()[focusIndex];
+      const fallback=active.closest('.picker')?main.querySelector('.jump'):main;
+      (replacement&&!replacement.disabled?replacement:fallback).focus({preventScroll:true});
+    }
     document.title=cap(page)+' · Expense Management Web App';
   }
   function go(next,id=''){
-    page=next;index=0;filter=id;query='';render();main.focus({preventScroll:true});window.scrollTo(0,0);
+    page=next;index=0;filter=id;query='';
+    navigation();render(true);main.focus({preventScroll:true});window.scrollTo(0,0);
   }
   function modal(title,body,action='',save='Save',id='',remove=''){
     dialog.innerHTML=`<form data-kind="${action}" data-id="${id}"><div class="row"><h2 id="modal-title">${title}</h2>${mini('close','close','Close')}</div>${body}
       <p id="error" role="alert"></p>${action?`<footer>${remove?btn(remove,'Remove','danger',`data-id="${id}"`):''}${btn('close','Cancel','secondary')}<button class="primary" type="submit">${save}</button></footer>`:''}</form>`;
-    if(!dialog.open)dialog.showModal();
+    const initial=dialog.querySelector('input,select')||dialog.querySelector('button');
+    initial.autofocus=true;
+    if(dialog.open)initial.focus();
+    else dialog.showModal();
     dialog.scrollTop=0;
-    dialog.querySelector('input,select')?.focus();
   }
   function editor(kind,id){
     const obj=state[kind==='category'?'categories':kind+'s'].find(v=>v.id===id);
@@ -282,14 +313,14 @@
   }
   function chooseMonth(m){
     if(!validMonth(m))throw Error('Select a month from January 1900 to December 2199.');
-    date=anchor(m);index=0;dialog.close();render();
+    date=anchor(m);index=0;dialog.close();render(true);
   }
   async function action(el){
     const {action:k,id='',page:next}=el.dataset;
     if(busy)return;
     switch(k){
-      case 'menu':rail.classList.add('open');main.inert=true;$('#mobile').inert=true;rail.querySelector('button').focus();break;
-      case 'close-menu':rail.classList.remove('open');main.inert=false;$('#mobile').inert=false;$('#mobile button').focus();break;
+      case 'menu':setMenu(true);break;
+      case 'close-menu':setMenu(false,true);break;
       case 'close':dialog.close();break;
       case 'go':go(next);break;
       case 'limits':period='monthly';go('budgets');break;
@@ -309,7 +340,13 @@
       case 'jump':modal('Select month',`<label>Month<input type="month" required name="month" value="${month(date)}" min="1900-01" max="2199-12"></label>${btn('today','Current month','link')}`,'jump','Apply');break;
       case 'today':chooseMonth(month(today()));break;
       case 'daily':dailyTable();break;
-      case 'back':case 'more':index+=k==='more'?1:-1;$('#results').innerHTML=results();$('.results button').focus();break;
+      case 'back':case 'more':{
+        index+=k==='more'?1:-1;
+        updateResults(true);
+        const same=$('.pager [data-action="'+k+'"]');
+        (same.disabled?$('.pager button:not(:disabled)'):same).focus({preventScroll:true});
+        break;
+      }
       case 'expense':case 'budget':case 'category':editor(k,id);break;
       case 'removeCategory':case 'removeBudget':modal('Remove '+(k==='removeBudget'?'budget':'category')+'?','<p>This change cannot be undone. Existing expenses are kept.</p>',k,'Remove',id);break;
       case 'trash':case 'restore':await save({type:k,id});break;
@@ -335,12 +372,13 @@
   document.addEventListener('click',e=>{
     const el=e.target.closest('button[data-action]');
     if(!el)return;
-    if(rail.classList.contains('open')&&el.dataset.action!=='close-menu'){
-      rail.classList.remove('open');main.inert=false;$('#mobile').inert=false;
-    }
+    if(rail.classList.contains('open')&&el.dataset.action!=='close-menu')setMenu(false,true);
     action(el).catch(showError);
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rail.classList.contains('open'))rail.querySelector('button').click();});
+  scrim.addEventListener('click',()=>setMenu(false,true));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&rail.classList.contains('open'))setMenu(false,true);
+  });
   dialog.addEventListener('submit',async e=>{
     e.preventDefault();if(busy)return;
     const {kind,id}=e.target.dataset;
@@ -359,13 +397,13 @@
     }catch(err){showError(err);}finally{busy=false;}
   });
   main.addEventListener('input',e=>{
-    if(e.target.id==='query'){query=e.target.value;index=0;$('#results').innerHTML=results();}
+    if(e.target.id==='query'){query=e.target.value;index=0;updateResults();}
   });
   main.addEventListener('change',e=>{
     const {id,value}=e.target;
-    if(id==='filter'){filter=value;index=0;$('#results').innerHTML=results();}
-    if(id==='period'){period=value;render();}
-    if(id==='asof'){if(e.target.validity.valid&&value)date=value;render();}
+    if(id==='filter'){filter=value;index=0;updateResults(true);}
+    if(id==='period'){period=value;render(true);}
+    if(id==='asof'){if(e.target.validity.valid&&value)date=value;render(true);}
   });
   main.addEventListener('pointerover',e=>{
     const out=$('.plot output');
@@ -375,8 +413,7 @@
     if(tip){out.textContent=tip;out.style.left=Math.max(22,Math.min(78,Number(x)))+'%';}
   });
   main.addEventListener('pointerleave',()=>{const out=$('.plot output');if(out)out.hidden=true;});
-  const mobile=matchMedia('(max-width: 860px)');
-  mobile.addEventListener('change',()=>{main.inert=false;$('#mobile').inert=false;rail.classList.remove('open');});
+  mobile.addEventListener('change',()=>setMenu(false,rail.contains(document.activeElement)));
   matchMedia('(max-width: 579px)').addEventListener('change',()=>{if(page==='overview'&&state){const chart=$('.chart');if(chart){const prev=L.shift(month(date)+'-01',-1);chart.outerHTML=trend(L.summary(state,date),validMonth(month(prev))?L.summary(state,prev):{entries:[],spent:0});}}});
   async function start(){
     loadLocal();
@@ -387,7 +424,9 @@
         if(r.user){state=r.state;user=r.user;date=today();sample=false;}
       }catch{sessionError=true;}
     }
-    render();
+    navigation();
+    setMenu(false);
+    render(true);
   }
   start();
 })();

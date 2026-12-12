@@ -1,6 +1,6 @@
 {
   "name": "expense-management-web-app",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Local expense management, budget tracking and monthly comparisons in SGD",
   "engines": {
