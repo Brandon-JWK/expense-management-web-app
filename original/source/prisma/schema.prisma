@@ -1,0 +1,395 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  BROWSER
+}
+
+enum NotificationFilterMode {
+  ALL
+  SELECTED
+}
+
+model Something {
+  id   Int    @id @default(autoincrement())
+  name String
+}
+
+model Person {
+  id     Int     @id @default(autoincrement())
+  email  String  @unique
+  name   String
+  avatar String?
+}
+
+model User {
+  id                   Int                   @id @default(autoincrement())
+  email                String                @unique
+  password             String
+  name                 String
+  username             String?
+  profile_picture_url  String?
+  theme_preference     String?               @default("light")
+   // Gamification fields
+  totalPoints      Int       @default(0)
+  level            Int       @default(1)
+  currentStreak    Int       @default(0)
+  longestStreak    Int       @default(0)
+  lastActivityDate DateTime?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  budget               Float?
+  budgetAlertEnabled   Boolean               @default(true)
+  budgetAlertThreshold Float                 @default(80.00)
+  budgetAlerts         BudgetAlert?
+  Cart                 Cart?
+  categories           Category[]
+  budgets              Budget[]
+  Comment              Comment[]
+  expenses             Expense[]
+  notificationSetting  NotificationSetting?  @relation("UserNotificationSetting")
+  notifications        Notification[]        @relation("UserNotifications")
+  Review               Review[]
+  SaleOrder            SaleOrder[]
+ 
+
+// Gamification relations
+  userBadges       UserBadge[]
+  userAchievements UserAchievement[]
+  pointHistory     PointHistory[]
+  feedbacks            Feedback[]
+  removedFeedbacks     Feedback[]            @relation("RemovedFeedback")
+  adminResponses       FeedbackResponse[]    @relation("AdminResponses")
+  feedbackVotes        FeedbackHelpfulVote[] @relation("FeedbackVotes")
+}
+
+model BudgetAlert {
+  id        String   @id @default(cuid())
+  userId    Int      @unique
+  enabled   Boolean  @default(true)
+  threshold Float    @default(80.0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model NotificationSetting {
+  id                  Int                    @id @default(autoincrement())
+  userId              Int                    @unique
+  enabled             Boolean                @default(true)
+  thresholdPct        Int                    @default(80)
+  browserEnabled      Boolean                @default(true)
+  emailEnabled        Boolean                @default(false)
+  filterMode          NotificationFilterMode @default(ALL)
+  selectedCategoryIds Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation("UserNotificationSetting", fields: [userId], references: [id])
+}
+
+model Notification {
+  id         Int                 @id @default(autoincrement())
+  userId     Int
+  categoryId Int?
+  channel    NotificationChannel
+  title      String
+  body       String
+  dedupeKey  String              @unique
+  readAt     DateTime?
+  createdAt  DateTime            @default(now())
+
+  user User @relation("UserNotifications", fields: [userId], references: [id])
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+}
+
+model Budget {
+  id          Int     @id @default(autoincrement())
+  userId      Int
+  categoryId  Int
+  limitAmount Decimal
+  period      String
+
+  user     User     @relation(fields: [userId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, categoryId])
+}
+
+model Cart {
+  id        Int        @id @default(autoincrement())
+  userId    Int        @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime
+  User      User       @relation(fields: [userId], references: [id])
+  CartItem  CartItem[]
+}
+
+model CartItem {
+  id        Int      @id @default(autoincrement())
+  cartId    Int
+  productId Int
+  quantity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+  Cart      Cart     @relation(fields: [cartId], references: [id])
+  Product   Product  @relation(fields: [productId], references: [id])
+}
+
+model Comment {
+  id              Int       @id @default(autoincrement())
+  reviewId        Int
+  userId          Int
+  parentCommentId Int?
+  content         String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime
+  Comment         Comment?  @relation("CommentToComment", fields: [parentCommentId], references: [id])
+  other_Comment   Comment[] @relation("CommentToComment")
+  Review          Review    @relation(fields: [reviewId], references: [id])
+  User            User      @relation(fields: [userId], references: [id])
+}
+
+model Expense {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  categoryId  Int       @default(1)
+  amount      Decimal
+  description String?
+  date        DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime? // soft delete
+  user        User      @relation(fields: [userId], references: [id])
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([date])
+}
+
+model Category {
+  id       Int    @id @default(autoincrement())
+  userId   Int?
+  name     String
+  colorHex String @default("#000000")
+
+  user     User?     @relation(fields: [userId], references: [id])
+  expenses Expense[]
+  budgets  Budget[]
+
+  @@unique([userId, name])
+}
+
+model Discount {
+  id         Int         @id @default(autoincrement())
+  code       String      @unique
+  percentage Int
+  expiresAt  DateTime?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime
+  SaleOrder  SaleOrder[]
+}
+
+model OrderItem {
+  id              Int       @id @default(autoincrement())
+  orderId         Int
+  productId       Int
+  quantity        Int
+  priceAtPurchase Decimal
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime
+  SaleOrder       SaleOrder @relation(fields: [orderId], references: [id])
+  Product         Product   @relation(fields: [productId], references: [id])
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String?
+  price       Decimal
+  stock       Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime
+  CartItem    CartItem[]
+  OrderItem   OrderItem[]
+  Review      Review[]
+}
+
+model Review {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  productId Int
+  rating    Int
+  content   String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime
+  Comment   Comment[]
+  Product   Product   @relation(fields: [productId], references: [id])
+  User      User      @relation(fields: [userId], references: [id])
+}
+
+model SaleOrder {
+  id          Int         @id @default(autoincrement())
+  userId      Int
+  discountId  Int?
+  totalAmount Decimal
+  orderDate   DateTime    @default(now())
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime
+  OrderItem   OrderItem[]
+  Discount    Discount?   @relation(fields: [discountId], references: [id])
+  User        User        @relation(fields: [userId], references: [id])
+}
+
+model Feedback {
+  id     String @id @default(uuid())
+  userId Int // FIXED: Changed from String to Int to match User.id
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  rating  Int
+  title   String? @db.VarChar(255)
+  comment String  @db.Text
+
+  isAnonymous Boolean @default(true)
+  isFlagged   Boolean @default(false)
+  isRemoved   Boolean @default(false)
+
+  removedBy     Int? // FIXED: Changed from String to Int to match User.id
+  removedByUser User?     @relation("RemovedFeedback", fields: [removedBy], references: [id])
+  removedAt     DateTime?
+  removalReason String?   @db.Text
+
+  userAgent String?  @db.Text
+  ipAddress String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  helpfulCount    Int @default(0)
+  notHelpfulCount Int @default(0)
+
+  responses FeedbackResponse[]
+  votes     FeedbackHelpfulVote[]
+
+  @@index([userId])
+  @@index([rating])
+  @@index([createdAt])
+  @@map("feedback")
+}
+
+model FeedbackResponse {
+  id         String   @id @default(uuid())
+  feedbackId String
+  feedback   Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
+  adminId Int // FIXED: Changed from String to Int
+  admin   User @relation("AdminResponses", fields: [adminId], references: [id])
+
+  response  String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([feedbackId])
+  @@map("feedback_responses")
+}
+
+model FeedbackHelpfulVote {
+  id         String   @id @default(uuid())
+  feedbackId String
+  feedback   Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
+  userId Int // FIXED: Changed from String to Int
+  user   User @relation("FeedbackVotes", fields: [userId], references: [id], onDelete: Cascade)
+
+  isHelpful Boolean
+  createdAt DateTime @default(now())
+
+  @@unique([feedbackId, userId])
+  @@index([feedbackId])
+  @@map("feedback_helpful_votes")
+}
+
+model Badge {
+  id          String @id @default(cuid())
+  name        String @unique
+  description String
+  icon        String
+  category    String
+  tier        String
+  pointValue  Int    @default(0)
+  rarity      String @default("common")
+  criteria    Json
+  createdAt   DateTime @default(now())
+  userBadges  UserBadge[]
+  
+  @@index([category])
+  @@index([tier])
+}
+
+model UserBadge {
+  id       String   @id @default(cuid())
+  userId   Int
+  badgeId  String
+  earnedAt DateTime @default(now())
+  progress Float    @default(100)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge    Badge    @relation(fields: [badgeId], references: [id])
+  
+  @@unique([userId, badgeId])
+  @@index([userId])
+  @@index([earnedAt])
+}
+
+model Achievement {
+  id               String            @id @default(cuid())
+  name             String            @unique
+  description      String
+  icon             String
+  category         String
+  targetValue      Int
+  criteriaType     String
+  pointReward      Int               @default(0)
+  badgeReward      String?
+  createdAt        DateTime          @default(now())
+  userAchievements UserAchievement[]
+  
+  @@index([category])
+}
+
+model UserAchievement {
+  id              String      @id @default(cuid())
+  userId          Int
+  achievementId   String
+  currentProgress Int         @default(0)
+  isCompleted     Boolean     @default(false)
+  completedAt     DateTime?
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement     Achievement @relation(fields: [achievementId], references: [id])
+  
+  @@unique([userId, achievementId])
+  @@index([userId])
+  @@index([isCompleted])
+}
+
+model PointHistory {
+  id          String   @id @default(cuid())
+  userId      Int
+  points      Int
+  reason      String
+  description String?
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([createdAt])
+}
